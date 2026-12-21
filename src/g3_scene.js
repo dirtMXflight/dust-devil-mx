@@ -930,7 +930,10 @@ function makeVehicleMesh(b) {
 function makeLabel(name, color) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64;
   const g = c.getContext('2d');
-  g.font = '700 40px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  // long names (online names can be three words and a number) get a smaller font so they fit the tag
+  let px = 40; g.font = '700 40px "Barlow Semi Condensed", "Arial Narrow", sans-serif';
+  while (px > 18 && g.measureText(name).width > 236) { px -= 2; g.font = '700 ' + px + 'px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; }
+  g.textAlign = 'center'; g.textBaseline = 'middle';
   g.lineWidth = 8; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(name, 128, 34); g.fillStyle = color; g.fillText(name, 128, 34);
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false }));

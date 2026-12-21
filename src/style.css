@@ -276,3 +276,70 @@ body.phone #big{top:calc(var(--free-mid,40%) - 0.5em);font-size:clamp(56px,18vw,
   body.phone #toast small{font-size:11px;margin-top:2px}
   body.phone #big{font-size:clamp(44px,14vh,80px)}
 }
+
+/* ---------- v9 online: rider name, boards, leaderboard, challenges, moderator ---------- */
+:root{--gold:#f2c230;--opt:#251c15}
+.onlineonly{display:none!important}
+body.online .riderrow.onlineonly{display:flex!important}
+body.online .maplabel.onlineonly{display:block!important}
+body.online #riderRen{display:none}
+.olstatus{margin:-4px 0 14px;font-size:14px;color:var(--muted)}
+.olstatus:empty{display:none}
+.small{font-size:14px;color:var(--muted)}
+.rbtn.gold,.go.gold{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.go.gold{margin-bottom:8px}
+.go.danger,.go.ghost.danger{border-color:var(--accent);color:#ffc4a3}
+.go.danger:not(.ghost){background:var(--accent);color:var(--ink)}
+a.go{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+.chbanner,.updbanner{margin:0 0 14px;padding:10px 12px;background:var(--opt);border-left:4px solid var(--gold);font-size:16px}
+.chrow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.ronline{margin:-6px 0 14px;font-size:15px;color:var(--muted)}
+.ronline b{color:var(--gold)}
+#chHud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 96px);left:16px;background:var(--panel);border:1px solid var(--gold);color:var(--gold);font:400 16px var(--display);letter-spacing:.05em;padding:3px 10px;text-transform:uppercase;pointer-events:none;z-index:5}
+body.phone #chHud{font-size:13px;padding:2px 8px}
+#olBody input,#share textarea{width:100%;box-sizing:border-box;background:var(--opt);color:var(--text);border:1px solid var(--line);padding:10px;font:600 18px var(--body);margin:0 0 10px;border-radius:0}
+#olBody input:focus,#share textarea:focus{outline:2px solid var(--gold)}
+#olBody .go,#share .go{margin-top:8px}
+.olmsg{padding:8px 10px;background:var(--opt);border-left:4px solid var(--accent);font-size:15px}
+.olname{font:400 30px var(--display);letter-spacing:.03em;text-transform:uppercase;color:var(--gold);margin:6px 0 8px;text-align:center}
+.olcode{font:700 22px var(--body);letter-spacing:.08em;text-align:center;padding:12px;background:#fff6e6;color:var(--ink);margin:8px 0 12px;word-break:break-word}
+.olrow{display:flex;justify-content:center;margin-bottom:6px}
+.olsec{margin:14px 0 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.oldev{margin:6px 0 10px;padding-left:18px}
+.oldev li{margin:4px 0}
+.oldev .rbtn{padding:3px 8px;font-size:14px;margin-left:6px}
+.pkrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}
+.pk select{width:100%;background:var(--opt);color:var(--text);border:1px solid var(--line);padding:8px;font:600 16px var(--body);border-radius:0}
+.pk select:focus{outline:2px solid var(--gold)}
+.lbtabs{display:flex;gap:8px;margin:0 0 10px}
+.lbtab{flex:1;background:var(--opt);border:1px solid var(--line);color:var(--text);padding:9px;font:400 19px var(--display);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;touch-action:manipulation}
+.lbtab[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+#lbBoard{flex:1 1 100%}
+.lb td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.lb td:first-child{width:28px;color:var(--muted)}
+.lb tr.me td{color:var(--gold)}
+.lbpl{display:block;font-size:12px;color:var(--muted)}
+.lbd{font-size:12px;color:var(--muted);text-align:right}
+.admout{margin-top:10px;font-size:15px}
+.admt{font-size:14px}
+.admt td{padding:4px;border-bottom:1px solid var(--line)}
+.admtest{list-style:none;padding:0}
+.admtest li{padding:3px 0}
+.admtest .pass{color:#7fe08a}
+.admtest .fail{color:#ff8a8f}
+.tipbox{position:fixed;z-index:50;pointer-events:none;background:#fff6e6;color:var(--ink);font:600 14px/1.3 var(--body);padding:6px 9px;border-left:4px solid var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.tipbox[hidden]{display:none}
+/* the online pop-ups respect the notch and home bar */
+#online,#board,#share,#privacy,#admin{padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+/* short landscape phones: one row of word pickers and a smaller title, so Claim fits without scrolling */
+@media (max-height:500px) and (min-width:600px){
+  #online .card{width:min(720px,100%);padding-top:14px}
+  #online .card h2{font-size:30px}
+  .pkrow{grid-template-columns:repeat(4,1fr)}
+  #olPreview{font-size:24px!important;margin:2px 0!important}
+  #online .card p{font-size:14px;line-height:1.3;margin:4px 0}
+  #online .go{font-size:19px;padding:8px 16px}
+  #board .card,#share .card,#privacy .card{padding-top:14px}
+  #board .card h2,#share .card h2,#privacy .card h2{font-size:28px}
+  #privacy .card p{font-size:14px;margin:0 0 8px}
+}
