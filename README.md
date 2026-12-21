@@ -33,8 +33,8 @@ python3 tests/t_offline.py         # no network requests offline; keyboard play 
 python3 tests/t_online.py          # the whole online flow against the mock
 python3 tests/t_redteam.py         # a hacked client against the rules mirror
 python3 tests/t_upgrade10.py       # v9 device upgrading to v10, old challenge links, every online screen v9 vs v10
-python3 tests/t_playnow.py http://127.0.0.1:9160/index.html "$PWD/build/Dust Devil MX v12.html"   # Play now first on My rider, 6 sizes
                                    # (needs build/v9.html: git show 435b36c:index.html > build/v9.html)
+python3 tests/t_playnow.py http://127.0.0.1:9160/index.html "$PWD/build/Dust Devil MX v12.html"   # Play now first on My rider, 6 sizes
 ```
 
 ## Privacy
