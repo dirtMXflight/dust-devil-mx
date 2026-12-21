@@ -1,0 +1,3 @@
+build/
+src/firestore.rules
+__pycache__/
