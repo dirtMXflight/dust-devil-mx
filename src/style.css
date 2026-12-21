@@ -357,3 +357,5 @@ body.phone #chHud{font-size:13px;padding:2px 8px}
   #online .go{font-size:17px;padding:7px 14px;margin-top:5px}
   #olClaim{position:sticky;bottom:0;z-index:1;box-shadow:0 -6px 10px #1b1510}
 }
+/* online_core 1.2: Play now, the first button on the My rider screen */
+.go.olplay{margin:10px 0 4px}
