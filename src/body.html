@@ -1,0 +1,154 @@
+<canvas id="game"></canvas>
+
+<div class="hud" id="hud">
+  <div class="top">
+    <div class="stats raceonly">
+      <div class="stat"><small>Position</small><b id="pos">3<i>/6</i></b></div>
+      <div class="stat"><small>Lap</small><b id="lap">1<i>/3</i></b></div>
+      <div class="stat"><small>Time</small><b id="time">0:00.0</b></div>
+    </div>
+    <div class="stats freeonly">
+      <div class="stat kartonly"><small>Coins</small><b id="coins">0</b></div>
+      <div class="stat kartonly"><small>Item</small><b><span class="item" id="item">&ndash;</span></b></div>
+      <div class="stat"><small>Secrets</small><b id="eggs">0<i>/5</i></b></div>
+    </div>
+    <div class="side">
+      <canvas id="mini"></canvas>
+      <div class="sbtns">
+        <button class="btn" id="menuBtn" data-tip="Stop and go back to the menu" type="button">Menu</button>
+        <button class="btn" id="view" data-tip="Change the camera view (or press V)" type="button">View: Chase</button>
+        <button class="btn" id="mute" data-tip="Turn the sound on or off (or press M)" type="button">Sound on</button>
+        <button class="btn touchonly" id="resetBtn" data-tip="Put your bike back on the track" type="button">Reset</button>
+        <button class="btn touchonly" id="fsBtn" data-tip="Use the whole screen" type="button">Full screen</button>
+      </div>
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="gauge">
+      <div class="speed"><span id="spd">0</span><small>MPH</small></div>
+      <div class="nitro"><small>Nitro</small><div class="bar"><div id="nbar"></div></div></div>
+    </div>
+    <div class="pw" id="pw" hidden></div>
+    <div class="touch" id="touch">
+      <div class="steerzone" id="steerZone" aria-hidden="true"></div>
+      <div class="tleft">
+        <div class="tgrp ufoonly">
+          <button class="tb sm" type="button" data-k="up" aria-label="Rise">&#9650;</button>
+          <button class="tb sm" type="button" data-k="down" aria-label="Descend">&#9660;</button>
+        </div>
+        <div class="stick" id="steer" role="group" aria-label="Steer: drag the knob left or right"><div class="knob" id="knob"></div></div>
+      </div>
+      <div class="tright">
+        <div class="tgrp freeonly kartonly">
+          <button class="tb sm" type="button" data-k="hop" aria-label="Hop">HOP</button>
+          <button class="tb sm" type="button" data-k="item" aria-label="Use item">ITEM</button>
+        </div>
+        <div class="tpad">
+          <button class="tb" type="button" data-k="nitro">NITRO</button>
+          <button class="tb gas" type="button" data-k="gas">GAS</button>
+          <button class="tb" type="button" data-k="brake">BRAKE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="big" hidden></div>
+<div id="toast" hidden></div>
+
+<div class="overlay" id="menu">
+  <div class="card wide">
+    <h1>Dust Devil <span>MX</span></h1>
+    <p>Pick a map, a vehicle and how you want to ride.</p>
+    <div class="maplabel">Rider</div>
+    <div class="riderrow">
+      <select id="riderSel" data-tip="Pick who is riding. Each rider keeps their own coins, secrets and records" aria-label="Rider name"></select>
+      <button class="rbtn" id="riderNew" data-tip="Add a new rider on this device" type="button">New rider</button>
+      <button class="rbtn" id="riderRen" data-tip="Change this rider's name" type="button">Rename</button>
+      <button class="rbtn" id="recBtn" data-tip="Best times and scores for every rider, map and mode" type="button">Records</button>
+    </div>
+    <div class="riderrow" id="nameRow" hidden>
+      <input id="nameIn" type="text" maxlength="14" placeholder="Type your name" autocomplete="off" aria-label="Rider name">
+      <button class="rbtn" id="nameOk" data-tip="Save this name" type="button">Save</button>
+      <button class="rbtn" id="nameCancel" data-tip="Close without saving" type="button">Cancel</button>
+      <span id="nameMsg" class="nmsg"></span>
+    </div>
+    <div class="maplabel">Controls</div>
+    <div class="ctls" role="radiogroup" aria-label="Controls">
+      <button class="ctl" type="button" role="radio" data-c="kb" data-tip="Arrow keys or WASD to ride, Space for nitro" aria-checked="true">Keyboard</button>
+      <button class="ctl" type="button" role="radio" data-c="touch" data-tip="On-screen drag circle and buttons, for phones and tablets" aria-checked="false">Touch screen</button>
+    </div>
+    <label class="ag touchonly" data-tip="Your bike goes by itself, so you only steer and brake"><input type="checkbox" id="autogas"> Auto gas: the bike drives itself forward, hold BRAKE to slow down</label>
+    <div class="maplabel">Map</div>
+    <div class="tracks" id="tracks" role="radiogroup" aria-label="Map"></div>
+    <p class="prog" id="trackrec"></p>
+    <div class="maplabel">Vehicle</div>
+    <div class="vehs" id="vehicles" role="radiogroup" aria-label="Vehicle"></div>
+    <div class="maplabel">Mode</div>
+    <div class="modes" role="radiogroup" aria-label="Game mode">
+      <button class="mode" type="button" role="radio" data-m="race" data-tip="Race five computer riders over three laps" aria-checked="true"><small>Compete</small><b>Race</b><span>Three laps against five riders, with a countdown, positions and a results table.</span></button>
+      <button class="mode" type="button" role="radio" data-m="free" data-tip="Ride anywhere with no clock: coins, items and secrets" aria-checked="false"><small>Explore</small><b>Free roam</b><span>No riders and no clock. Grab coins to unlock powers, smash ? boxes for items, and hunt for secrets.</span></button>
+    </div>
+    <p class="prog" id="progress"></p>
+    <div class="maplabel">Speed</div>
+    <div class="speeds" role="radiogroup" aria-label="Speed">
+      <button class="spd" type="button" role="radio" data-sp="regular" data-tip="The normal speed" aria-checked="true">Regular<small>up to 134 mph</small></button>
+      <button class="spd" type="button" role="radio" data-sp="fast" data-tip="Everything goes about one and a half times faster" aria-checked="false">Fast<small>up to 195 mph</small></button>
+      <button class="spd" type="button" role="radio" data-sp="mega" data-tip="Twice as fast. Hold on!" aria-checked="false">Mega Fast<small>up to 268 mph</small></button>
+    </div>
+    <div class="maplabel">Graphics</div>
+    <div class="ctls" role="radiogroup" aria-label="Graphics">
+      <button class="gx" type="button" role="radio" data-gx="high" data-tip="Sun shadows, shiny paint and sparkling water" aria-checked="true">High<small>shadows, shine</small></button>
+      <button class="gx" type="button" role="radio" data-gx="low" data-tip="The simple look. Fastest on a Chromebook" aria-checked="false">Low<small>fastest</small></button>
+    </div>
+    <div id="kartpick" hidden>
+      <div class="maplabel">Power-ups</div>
+      <div class="ctls" role="radiogroup" aria-label="Free roam power-ups">
+        <button class="kt" type="button" role="radio" data-kart="1" data-tip="Coins, ? boxes and powers in free roam" aria-checked="true">On: coins and items</button>
+        <button class="kt" type="button" role="radio" data-kart="0" data-tip="Free roam with no coins or items, just riding" aria-checked="false">Off: just ride</button>
+      </div>
+    </div>
+    <dl class="keys kbonly">
+      <dt>&larr; &rarr; / A D</dt><dd>Steer</dd>
+      <dt>&uarr; / W</dt><dd>Gas</dd>
+      <dt>&darr; / S</dt><dd>Brake</dd>
+      <dt>Space / Shift</dt><dd>Nitro</dd>
+      <dt>Q / E</dt><dd>UFO up / down</dd>
+      <dt>F</dt><dd>Use item (free roam)</dd>
+      <dt>H</dt><dd>Hop, hold in the air to glide (unlock with coins)</dd>
+      <dt>V / C</dt><dd>Change camera view</dd>
+      <dt>R</dt><dd>Put the bike back on the track</dd>
+      <dt>Esc</dt><dd>Back to this menu</dd>
+    </dl>
+    <dl class="keys touchonly">
+      <dt>Drag circle</dt><dd>Steer: thumb anywhere bottom-left, slide left or right</dd>
+      <dt>GAS / BRAKE</dt><dd>Go and slow down</dd>
+      <dt>NITRO</dt><dd>Boost</dd>
+      <dt>HOP / ITEM</dt><dd>Free roam powers</dd>
+      <dt>&#9650; &#9660;</dt><dd>UFO up and down</dd>
+      <dt>Reset</dt><dd>Back on the track</dd>
+    </dl>
+    <button class="go" id="start" data-tip="Start riding with the map, vehicle and speed you picked" type="button">Start race</button>
+    <div class="verrow"><span id="ver">Version 3</span><button class="vbtn" id="verBtn" data-tip="See what changed in each version" type="button">What's new</button></div>
+    <ul class="whatsnew" id="whatsnew" hidden></ul>
+  </div>
+</div>
+
+<div class="overlay" id="records" hidden>
+  <div class="card wide">
+    <h2>Records</h2>
+    <p>Best times and scores for every rider, map and mode.</p>
+    <table class="rec"><tbody id="rectable"></tbody></table>
+    <button class="go" id="recClose" data-tip="Back to the menu" type="button">Back to menu</button>
+  </div>
+</div>
+
+<div class="overlay" id="results" hidden>
+  <div class="card">
+    <h2 id="rtitle">You finished 1st</h2>
+    <p id="rsub">Final standings</p>
+    <table><tbody id="rtable"></tbody></table>
+    <button class="go" id="again" data-tip="Race the same map again" type="button">Race again</button>
+    <button class="go ghost" id="change" data-tip="Pick a different map, vehicle or speed" type="button">Back to menu</button>
+  </div>
+</div>
