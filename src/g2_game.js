@@ -358,7 +358,7 @@ function makeBike(i) {
   const x = c.x + n.x * side * 34, y = c.y + n.y * side * 34, gy = terrainAt(x, y, -1e9);
   return {
     veh: i === 0 ? VEHICLES[vehIdx] : VEHICLES[0],
-    id: i, name: i === 0 ? save.cur.slice(0, 12) : RIDERS[i].name, color: RIDERS[i].color, shirt: RIDERS[i].shirt,
+    id: i, name: i === 0 ? save.cur.slice(0, 40) : RIDERS[i].name, color: RIDERS[i].color, shirt: RIDERS[i].shirt,
     x, y, h: tAng[idx], vx: 0, vy: 0, speed: 0,
     idx, prog: -(N - idx), nitro: 60, air: 0, airMax: 1, airH: 0, z: 0, rampCd: 0,
     skill: SKILL[i], lane: (Math.random() - .5) * 80, phase: Math.random() * 6, ai: i !== 0,

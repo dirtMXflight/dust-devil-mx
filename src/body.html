@@ -54,12 +54,15 @@
 </div>
 
 <div id="big" hidden></div>
+<div id="chHud" hidden></div>
 <div id="toast" hidden></div>
 
 <div class="overlay" id="menu">
   <div class="card wide">
     <h1>Dust Devil <span>MX</span></h1>
     <p>Pick a map, a vehicle and how you want to ride.</p>
+    <div class="updbanner" id="updBanner" hidden>A newer version of the game is out. <button class="rbtn gold" id="updBtn" data-tip="Load the newest version of the game" type="button">Refresh</button></div>
+    <div class="chbanner" id="chBanner" hidden></div>
     <div class="maplabel">Rider</div>
     <div class="riderrow">
       <select id="riderSel" data-tip="Pick who is riding. Each rider keeps their own coins, secrets and records" aria-label="Rider name"></select>
@@ -67,6 +70,13 @@
       <button class="rbtn" id="riderRen" data-tip="Change this rider's name" type="button">Rename</button>
       <button class="rbtn" id="recBtn" data-tip="Best times and scores for every rider, map and mode" type="button">Records</button>
     </div>
+    <div class="maplabel onlineonly">Online</div>
+    <div class="riderrow onlineonly">
+      <button class="rbtn" id="lbBtn" data-tip="See the best times on the Everyone board and your special boards" type="button">Leaderboard</button>
+      <button class="rbtn" id="olBtn" data-tip="Your rider name, boards, devices and recovery code" type="button">My rider</button>
+      <button class="rbtn" id="shareBtn" data-tip="Send a friend a link to the game" type="button">Share game</button>
+    </div>
+    <p class="olstatus" id="olStatus"></p>
     <div class="riderrow" id="nameRow" hidden>
       <input id="nameIn" type="text" maxlength="14" placeholder="Type your name" autocomplete="off" aria-label="Rider name">
       <button class="rbtn" id="nameOk" data-tip="Save this name" type="button">Save</button>
@@ -129,7 +139,7 @@
       <dt>Reset</dt><dd>Back on the track</dd>
     </dl>
     <button class="go" id="start" data-tip="Start riding with the map, vehicle and speed you picked" type="button">Start race</button>
-    <div class="verrow"><span id="ver">Version 3</span><button class="vbtn" id="verBtn" data-tip="See what changed in each version" type="button">What's new</button></div>
+    <div class="verrow"><span id="ver">Version 3</span><button class="vbtn" id="verBtn" data-tip="See what changed in each version" type="button">What's new</button><button class="vbtn" id="privBtn" data-tip="What the game saves, and what it never asks for" type="button">Privacy</button></div>
     <ul class="whatsnew" id="whatsnew" hidden></ul>
   </div>
 </div>
@@ -148,7 +158,73 @@
     <h2 id="rtitle">You finished 1st</h2>
     <p id="rsub">Final standings</p>
     <table><tbody id="rtable"></tbody></table>
+    <p class="ronline" id="rOnline" hidden></p>
+    <button class="go gold" id="chBtn" data-tip="Text a friend a link to beat your time. On the web version they race your ghost" type="button" hidden>Challenge a friend</button>
     <button class="go" id="again" data-tip="Race the same map again" type="button">Race again</button>
     <button class="go ghost" id="change" data-tip="Pick a different map, vehicle or speed" type="button">Back to menu</button>
+  </div>
+</div>
+
+<div class="overlay" id="online" hidden>
+  <div class="card">
+    <h2 id="olTitle">My rider</h2>
+    <div id="olBody"></div>
+  </div>
+</div>
+
+<div class="overlay" id="board" hidden>
+  <div class="card wide">
+    <h2>Leaderboard</h2>
+    <div class="lbtabs" role="radiogroup" aria-label="Controls">
+      <button class="lbtab" data-c="keys" data-tip="Times ridden with a keyboard" role="radio" type="button">Keyboard</button>
+      <button class="lbtab" data-c="touch" data-tip="Times ridden on a touch screen" role="radio" type="button">Touch</button>
+    </div>
+    <div class="riderrow">
+      <select id="lbBoard" aria-label="Board" data-tip="Everyone, or one of your special boards"></select>
+    </div>
+    <div class="riderrow">
+      <select id="lbMap" aria-label="Map" data-tip="Which map"></select>
+      <select id="lbSp" aria-label="Speed" data-tip="Which speed"></select>
+    </div>
+    <table class="lb"><tbody id="lbBody"></tbody></table>
+    <p class="small">Best race time for each rider. Everyone is the public board; special boards are private boards you joined with a code.</p>
+    <button class="go" id="lbClose" data-tip="Go back to the main menu" type="button">Back to menu</button>
+  </div>
+</div>
+
+<div class="overlay" id="share" hidden>
+  <div class="card">
+    <h2 id="shTitle">Share</h2>
+    <textarea id="shText" rows="4" readonly aria-label="Message to share"></textarea>
+    <a class="go" id="shSms" href="sms:" data-tip="Open your Messages app with this text">Text message</a>
+    <button class="go ghost" id="shCopy" data-tip="Copy the message so you can paste it anywhere" type="button">Copy</button>
+    <p class="small" id="shMsg"></p>
+    <button class="go ghost" id="shClose" data-tip="Close this box" type="button">Done</button>
+  </div>
+</div>
+
+<div class="overlay" id="privacy" hidden>
+  <div class="card">
+    <h2>What we store</h2>
+    <p><b>Your rider name</b> is made from fun words you pick, so it never gives away who you are. It's the same name in Sky Spangled. It's on the public <b>Everyone</b> leaderboard, which anyone who plays can see, and on any special board you join with a code.</p>
+    <p><b>Stored online:</b> the rider name, best race times with the vehicle, map, speed and whether you used a keyboard or touch, the date of each time, the boards you joined, and challenge ghost replays (the path your bike rode). Each device gets a random sign-in number so it can change only its own rider.</p>
+    <p><b>We never ask for or store</b> real names, email, phone numbers, contacts, photos, locations or ages. There is no chat and no way to message other players. Sharing uses your own Messages app; the game never sees who you send to.</p>
+    <p>The game uses the random device number only to run the leaderboards, never to contact anyone or for ads. The moderator can delete any rider. You can delete yours anytime under My rider. Riders not seen for 12 months get removed. Offline, records and settings stay on your device.</p>
+    <p class="small">Like any website, the web host (GitHub) and database (Google Firebase) log internet addresses for security. Other players can't see them.</p>
+    <button class="go" id="privClose" data-tip="Close this box" type="button">Got it</button>
+  </div>
+</div>
+
+<div class="overlay" id="admin" hidden>
+  <div class="card wide">
+    <h2>Moderator</h2>
+    <div class="riderrow"><input id="admEmail" type="email" placeholder="Moderator email" autocomplete="username" aria-label="Moderator email"><input id="admPass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password"><button class="rbtn" id="admSign" data-tip="Sign in with the moderator email and password" type="button">Sign in</button></div>
+    <p class="small" id="admBoardNow"></p>
+    <div class="riderrow"><button class="rbtn" id="admPub" data-tip="Manage the public Everyone board" type="button">Everyone board</button><input id="admFam" type="text" placeholder="Special board code" autocomplete="off" aria-label="Special board code"><button class="rbtn" id="admUse" data-tip="Manage the special board that uses this code (or get ready to create it)" type="button">Use code</button></div>
+    <div class="riderrow"><input id="admName" type="text" maxlength="40" placeholder="New board name, like Pieper Family" aria-label="Board name"><button class="rbtn" id="admCreate" data-tip="Create a new special board for the code above" type="button">Create board</button></div>
+    <div class="riderrow"><button class="rbtn" id="admPilots" data-tip="List the riders on this board, reset codes or delete riders" type="button">Riders</button><select id="admColl" aria-label="Leaderboard"></select><button class="rbtn" id="admTimes" data-tip="List the times on the leaderboard picked to the left" type="button">Times</button></div>
+    <div class="riderrow"><input id="admMinV" type="number" min="0" placeholder="Minimum Dust Devil version, like 9" aria-label="Minimum version"><button class="rbtn" id="admMin" data-tip="Older copies of Dust Devil MX will show a Refresh banner" type="button">Set</button></div>
+    <div class="riderrow"><button class="rbtn" id="admClean" data-tip="Remove riders not seen in 12 months, leftovers and old challenges, in both games" type="button">Clean up old data</button><button class="rbtn gold" id="admTest" data-tip="Try to break the database rules like a stranger or cheater would, and report what held" type="button">Run security self-test</button><button class="rbtn" id="admExit" data-tip="Leave the moderator page" type="button">Exit</button></div>
+    <div id="admOut" class="admout"></div>
   </div>
 </div>
