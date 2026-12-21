@@ -5,7 +5,7 @@ Fails on overlapping HUD boxes, anything off screen, or the player's bike covere
 Usage: python3 t_phone.py [url]   (default: the offline build in ../build)"""
 import asyncio, json, sys, glob, os
 from playwright.async_api import async_playwright
-from common import Checks, browser, device, BUILD, IPHONE_UA, PHONE_SIZES, layout_js, offline_file
+from common import Checks, browser, device, BUILD, IPHONE_UA, PHONE_SIZES, layout_js, offline_file, shot
 
 SIZES = PHONE_SIZES   # the shared list in arcade-online/kit/arcadetest.py
 SCENES = [('race', "setMode('race'); selectVehicle(0);"), ('free', "setMode('free'); setKart(true); selectVehicle(0);"), ('ufo', "setMode('race'); selectVehicle(VEHICLES.findIndex(v => v.id === 'ufo'));")]
@@ -31,7 +31,7 @@ async def main():
                   for (let i = 0; i < 120; i++) {{ update(1/60); draw(); updateHud(); }} }}""")
                 await page.wait_for_timeout(250)
                 r = await page.evaluate(CHECK)
-                await page.screenshot(path=f'/tmp/ph_{name}_{sname}.png')
+                await shot(page, f'/tmp/ph_{name}_{sname}.png')
                 ok = not r['hits'] and not r['off'] and not r['cover'] and r['free'] and r['onScreen'] and r['phone']
                 ck(f'{name} {w}x{h} {sname}', ok, json.dumps(r))
             tips = await page.evaluate("() => sidewaysTipShown")
