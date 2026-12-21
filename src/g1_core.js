@@ -14,8 +14,9 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t
 /* ---------- version ----------
    Bump GAME_VERSION and add a CHANGELOG entry with every change.
    SAVE_SCHEMA only goes up when the saved-data layout changes (add a migration below). */
-const GAME_VERSION = 'v11';
+const GAME_VERSION = 'v12';
 const CHANGELOG = [
+  ['v12', 'New: a big Play now button at the top of My rider, so you can jump straight into a race right after you pick your name.'],
   ['v11', 'New: a More games link at the bottom of the menu opens Launch Pad, where all our games live. And Beat the leader on Launch Pad now opens Dust Devil MX right on that track.'],
   ['v10', 'Behind the scenes: the online part of the game (rider names, leaderboards, family boards and challenges) now comes from the same shared code as Sky Spangled, so fixes reach both games at once. Nothing changes in how you ride.'],
   ['v9', 'Online leaderboards! On the web version, pick a rider name made from fun words (the same name works in Sky Spangled), race onto the Everyone board, join your family board with its code, and send a friend a challenge link with your ghost to race. Phones get a roomier screen: the bike sits in the open space between the buttons, pop-up tips stay out of the way, and the "turn sideways" tip only shows on phones. Hold any menu button (or hover over it) to see what it does.'],
