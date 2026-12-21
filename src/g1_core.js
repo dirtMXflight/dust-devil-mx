@@ -14,8 +14,9 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t
 /* ---------- version ----------
    Bump GAME_VERSION and add a CHANGELOG entry with every change.
    SAVE_SCHEMA only goes up when the saved-data layout changes (add a migration below). */
-const GAME_VERSION = 'v9';
+const GAME_VERSION = 'v10';
 const CHANGELOG = [
+  ['v10', 'Behind the scenes: the online part of the game (rider names, leaderboards, family boards and challenges) now comes from the same shared code as Sky Spangled, so fixes reach both games at once. Nothing changes in how you ride.'],
   ['v9', 'Online leaderboards! On the web version, pick a rider name made from fun words (the same name works in Sky Spangled), race onto the Everyone board, join your family board with its code, and send a friend a challenge link with your ghost to race. Phones get a roomier screen: the bike sits in the open space between the buttons, pop-up tips stay out of the way, and the "turn sideways" tip only shows on phones. Hold any menu button (or hover over it) to see what it does.'],
   ['v8', 'Race times now stop at the exact moment you cross the finish line, even if you are off the track or in the air. The minimap always shows where you are in free roam. Touch mode works on iPads.'],
   ['v7', 'Graphics setting. High (the default) adds real sun shadows that follow you, glossy paint, sparkling water and a lower, stronger sun. Low is the original flat look and the fastest. If High runs slowly the game switches itself to Low and tells you.'],
