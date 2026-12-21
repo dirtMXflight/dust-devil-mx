@@ -1198,7 +1198,22 @@ $('ver').textContent = 'Version ' + GAME_VERSION.slice(1);
 $('whatsnew').innerHTML = CHANGELOG.map(([v, t]) => '<li><b>' + v + '</b> ' + t + '</li>').join('');
 $('verBtn').addEventListener('click', e => { const w = $('whatsnew'); w.hidden = !w.hidden; e.currentTarget.textContent = w.hidden ? "What's new" : 'Hide'; });
 document.title = 'Dust Devil MX ' + GAME_VERSION;
-loadTrack(0);
+/* Launch Pad (https://dirtmxflight.github.io/) links here with ?map=<track id> ("Beat the leader"). A known id
+   opens on that track; anything else starts on the first track as before. A challenge link (#ch=) still wins,
+   because it selects its own track after start-up. */
+function startTrackIdx() {
+  let id = null;
+  try { id = new URLSearchParams(location.search).get('map'); } catch (_) { id = null; }
+  const linked = typeof id === 'string' ? TRACKS.findIndex(t => t.id === id) : -1;
+  return linked >= 0 ? linked : 0;
+}
+// "More games" goes to Launch Pad in the same tab on the web copy; the offline file and the artifact open it in a new tab
+function moreGamesLink() {
+  const a = $('moreGames'); if (!a) return;
+  if (location.protocol !== 'https:' || location.hostname !== 'dirtmxflight.github.io') { a.target = '_blank'; a.rel = 'noopener'; }
+}
+loadTrack(startTrackIdx());
+moreGamesLink();
 buildMenu();
 buildVehicles();
 updateProgress(); updateTrackRec();
