@@ -343,3 +343,17 @@ body.phone #chHud{font-size:13px;padding:2px 8px}
   #board .card h2,#share .card h2,#privacy .card h2{font-size:28px}
   #privacy .card p{font-size:14px;margin:0 0 8px}
 }
+/* very short landscape phones (iPhone in the Claude app, iPhone SE sideways): tighter still, and
+   the main button stays pinned to the bottom of the card so it never needs a scroll to reach */
+@media (max-height:340px) and (min-width:600px){
+  #online .card{padding:10px 14px 0}
+  #online .card h2{font-size:24px;margin:0 0 2px}
+  #online .card p{font-size:13px;margin:2px 0}
+  #online .card p.small{display:none}
+  #olPreview{font-size:20px!important}
+  .pk select{padding:5px 6px;font-size:14px}
+  .pkrow{margin:0 0 4px}
+  #olShuffle{padding:4px 10px;font-size:14px}
+  #online .go{font-size:17px;padding:7px 14px;margin-top:5px}
+  #olClaim{position:sticky;bottom:0;z-index:1;box-shadow:0 -6px 10px #1b1510}
+}
