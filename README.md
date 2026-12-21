@@ -13,7 +13,8 @@ A 3D dirt bike racing game in one HTML file: five maps (forest, desert, night st
 | `src/` | Source parts. From `src/`: `python3 build.py "Dust Devil MX v10.html"` builds the offline file (no network requests); `python3 build.py ../index.html --online` builds the web copy |
 | `src/dd_online.js` | Dust Devil's adapter for the shared online layer: its collections, minimum times, ghosts and challenge links |
 | [arcade-online](https://github.com/dirtMXflight/arcade-online) `online_core.js` | The shared online layer (names, boards, devices, leaderboard, moderator page, tips), used by both games. Clone that repo next to this one: the build reads `../../arcade-online/online_core.js` (or `--core PATH`, or `ARCADE_ONLINE_CORE`) and stamps the core version and short SHA-256 into the HTML. Change it only in arcade-online |
-| `tests/` | Headless Chrome tests and `mockfb.js`, a local Firebase stand-in that mirrors the shared rules |
+| `tests/` | Dust Devil's own headless Chrome tests (the shared kit and Firebase mock are in arcade-online/kit) |
+| `release.json` | How to build and test this game, read by `arcade-online/kit/release.py` |
 
 ## Online
 
@@ -23,19 +24,15 @@ Dust Devil's own data: `boards/{board}/dd_<track>_<speed>_<keys|touch>/{rider}` 
 
 ## Testing
 
+One command builds both copies and runs every test (needs `arcade-online` and `sky-spangled` cloned next to this repo, and `pip install playwright pillow`):
+
 ```
-tests/run_build.sh                 # offline file, web copy and rules into build/ (needs ../arcade-online)
-tests/servers.sh                   # mock Firebase on :9150, web server on :9160
-python3 tests/t_race.py            # every track x speed on autopilot
-python3 tests/t_phone.py           # 10 phone sizes x race / free roam / UFO
-python3 tests/t_tablet.py          # iPad, iPad mini, iPad Pro, Galaxy, Fire
-python3 tests/t_offline.py         # no network requests offline; keyboard play same as v8
-python3 tests/t_online.py          # the whole online flow against the mock
-python3 tests/t_redteam.py         # a hacked client against the rules mirror
-python3 tests/t_upgrade10.py       # v9 device upgrading to v10, old challenge links, every online screen v9 vs v10
-                                   # (needs build/v9.html: git show 435b36c:index.html > build/v9.html)
-python3 tests/t_playnow.py http://127.0.0.1:9160/index.html "$PWD/build/Dust Devil MX v12.html"   # Play now first on My rider, 6 sizes
+python3 ../arcade-online/kit/release.py                  # build, run everything, print the pass/fail table
+python3 ../arcade-online/kit/release.py --only phone     # just some tests (ids in release.json)
+python3 ../arcade-online/kit/release.py --list           # the test ids
 ```
+
+The tests are listed in `release.json`. This repo keeps Dust Devil's own tests in `tests/` (races, offline file, keyboard unchanged from the last release, phones, tablets, the online flow, and the red team for Dust Devil's own database paths). The shared ones (Firebase mock, Play now, Launch Pad links, the shared red team and the test helpers) live in [arcade-online/kit](https://github.com/dirtMXflight/arcade-online/tree/main/kit). GitHub Actions runs the same check on every pull request and push to main. Release steps: [arcade-online/RELEASE.md](https://github.com/dirtMXflight/arcade-online/blob/main/RELEASE.md).
 
 ## Privacy
 

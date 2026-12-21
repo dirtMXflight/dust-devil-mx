@@ -6,7 +6,7 @@ vehicle and writes them to ../build/autopilot_times.json (used to set the minimu
 times in the database rules)."""
 import asyncio, json, sys, glob, os
 from playwright.async_api import async_playwright
-from common import Checks, browser, device, BUILD
+from common import Checks, browser, device, BUILD, offline_file
 
 RUN = """async ([ti, sp, vi]) => {
   showMenu(); selectTrack(ti); setMode('race'); setSpeed(sp); selectVehicle(vi); startRace();
@@ -22,7 +22,7 @@ RUN = """async ([ti, sp, vi]) => {
 }"""
 
 async def main():
-    url = 'file://' + sorted(glob.glob(os.path.join(BUILD, 'Dust Devil MX v*.html')))[-1]
+    url = 'file://' + offline_file()
     times = '--times' in sys.argv
     ck = Checks(); out = []
     async with async_playwright() as p:

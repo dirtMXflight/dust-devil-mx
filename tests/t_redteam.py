@@ -20,7 +20,7 @@ HACKS = r"""async (FAM) => {
   const C = (trk, sp, ctl) => ddTimesColl(trk, sp, ctl), K = C('pine', 'regular', 'keys');
   const time = (extra) => Object.assign({ n: nm, g: gid, t: 120000, pl: 'bike', d, v: 9 }, extra || {});
   // ---- names a hacked client might try (shared pilots) ----
-  for (const [k, bad] of [['rudeName', 'Poop Head'], ['realName', 'Zach Pieper'], ['htmlName', 'Golden <b>Falcon</b>'], ['longNum', 'Golden Falcon 100'], ['lowercase', 'golden falcon'], ['dupWord', 'Golden Falcon Falcon']]) {
+  for (const [k, bad] of [['rudeName', 'Poop Head'], ['realName', 'John Smith'], ['htmlName', 'Golden <b>Falcon</b>'], ['longNum', 'Golden Falcon 100'], ['lowercase', 'golden falcon'], ['dupWord', 'Golden Falcon Falcon']]) {
     out[k] = await tryC(T, claimW(T, bad, randId(16), keyHashOf(genCode())));
   }
   // ---- Dust Devil times on the public board ----

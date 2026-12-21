@@ -1,71 +1,26 @@
-"""Shared Playwright helpers for the Dust Devil MX tests.
+"""Dust Devil MX test setup. The shared helpers (Chrome, Checks, device(), the mock, phone and tablet
+sizes, layout and keyboard checks) live in arcade-online/kit/arcadetest.py; this file finds them and
+adds the Dust Devil paths.
 
-Builds live in ../build (made by tests/run_build.sh). Online tests serve that folder at
-http://127.0.0.1:9160/ and talk to tests/mockfb.js on port 9150 (an online-config.js that
-points the game at the mock is written next to the web build).
-
+Builds live in ../build (made by arcade-online/kit/release.py). Online tests use the web copy at
+ARCADE_SITE (default http://127.0.0.1:9160/index.html) and kit/mockfb.js at ARCADE_MOCK (:9150).
 The draw loop is stopped in every test (loopOn = false) and update(1/60) is stepped by hand,
 so results don't depend on how fast the test machine renders."""
-import json, os, urllib.request
-from playwright.async_api import async_playwright
+import glob, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+KIT = os.environ.get('ARCADE_KIT') or os.path.normpath(os.path.join(HERE, '..', '..', 'arcade-online', 'kit'))
+if not os.path.isfile(os.path.join(KIT, 'arcadetest.py')):
+    sys.exit('Missing the arcade test kit: clone https://github.com/dirtMXflight/arcade-online next to this repo (looked in ' + KIT + ')')
+sys.path.insert(0, KIT)
+from arcadetest import *   # noqa: E402,F401,F403  (Checks, browser, device, bad_logs, mock_*, SITE, MOCK, CHROME, ARGS, UAs, sizes, layout_js, keys_*)
+
 BUILD = os.path.normpath(os.path.join(HERE, '..', 'build'))
-SITE = 'http://127.0.0.1:9160/index.html'
-MOCK = 'http://127.0.0.1:9150'
-CHROME = '/usr/bin/google-chrome'
-ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
-        '--autoplay-policy=no-user-gesture-required', '--no-first-run', '--disable-background-networking', '--disable-sync',
-        '--disable-component-update']
-IPAD_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'
-IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
 
 
-class Checks:
-    """Collects PASS/FAIL lines; .fails lists the names that failed."""
-    def __init__(self):
-        self.fails, self.passes = [], 0
-
-    def __call__(self, name, cond, extra=''):
-        print(('PASS ' if cond else 'FAIL ') + name, ('' if cond else str(extra))[:600])
-        if cond: self.passes += 1
-        else: self.fails.append(name)
-
-    def summary(self, label):
-        print(f'\n{label}: {self.passes} passed, {len(self.fails)} failed', self.fails if self.fails else '')
-        return not self.fails
-
-
-def mock_dump(): return json.load(urllib.request.urlopen(MOCK + '/__dump'))
-def mock_stats(): return json.load(urllib.request.urlopen(MOCK + '/__stats'))
-def mock_reset(): urllib.request.urlopen(MOCK + '/__reset')
-
-
-async def browser(p):
-    return await p.chromium.launch(executable_path=CHROME, headless=True, args=ARGS)
-
-
-async def device(br, url=SITE, w=1280, h=800, mobile=False, ua=None, offline_file=False):
-    """Open the game in a fresh browser profile. Every request other than the local test
-    servers (or file:// for the offline build) is blocked and logged as BLOCKED."""
-    opts = dict(viewport={'width': w, 'height': h})
-    if mobile: opts.update(is_mobile=True, has_touch=True, device_scale_factor=2)
-    if ua: opts['user_agent'] = ua
-    ctx = await br.new_context(**opts)
-    page = await ctx.new_page()
-    logs = []
-    async def route(r):
-        u = r.request.url
-        if u.startswith('http://127.0.0.1:91') or u.startswith('file://') or u.startswith('data:'): await r.continue_()
-        else: logs.append('BLOCKED ' + u); await r.abort()
-    await page.route('**/*', route)
-    page.on('console', lambda m: logs.append(m.type + ': ' + m.text) if m.type == 'error' else None)
-    page.on('pageerror', lambda e: logs.append('PAGEERROR: ' + str(e)))
-    await page.goto(url)
-    await page.wait_for_timeout(1500)
-    await page.evaluate("() => { loopOn = false; }")
-    return ctx, page, logs
-
-
-def bad_logs(logs):
-    return [l for l in logs if 'PAGEERROR' in l or 'BLOCKED' in l]
+def offline_file():
+    """The offline build under test: ARCADE_OFFLINE, or the highest version in ../build."""
+    if os.environ.get('ARCADE_OFFLINE'): return os.environ['ARCADE_OFFLINE']
+    files = glob.glob(os.path.join(BUILD, 'Dust Devil MX v*.html'))
+    if not files: sys.exit('No offline build in ' + BUILD + ': run python3 ../arcade-online/kit/release.py first')
+    return max(files, key=lambda f: int(re.search(r'v(\d+)\.html$', f).group(1)))
