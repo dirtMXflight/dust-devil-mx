@@ -27,6 +27,9 @@ const DD_MIN_MS = {
 // Sky Spangled's time collections: deleting a pilot here wipes those too (same pilot in both games)
 const SKY_TIME_COLLS = [];
 for (const m of ['canyon', 'harbor', 'farm', 'lake']) for (const sp of ['regular', 'fast', 'mega']) for (const c of ['keys', 'touch']) SKY_TIME_COLLS.push('t_' + m + '_' + sp + '_' + c);
+// Operation Bot Nap's time collections (twelve mission slots, as in isBnTimes in firestore.rules): the same pilot again
+const BN_TIME_COLLS = [];
+for (let m = 1; m <= 12; m++) for (const d of ['spy', 'soldier', 'special']) for (const c of ['keys', 'touch']) BN_TIME_COLLS.push('bn_m' + m + '_' + d + '_' + c);
 const ddTimesColl = (trk, sp, ctl) => 'dd_' + trk + '_' + sp + '_' + ctl;
 const DD_TIME_COLLS = [];
 for (const t of DD_TRACK_IDS) for (const sp of DD_SPEED_IDS) for (const c of ['keys', 'touch']) DD_TIME_COLLS.push(ddTimesColl(t, sp, c));
@@ -252,6 +255,7 @@ async function ddSelfTest(x) {
   ok('Player B can\'t delete A\'s time', await denied(fsCommit(Bx, [wDel(P.time(E, coll, pid))])));
   // the same pilot still posts to Sky Spangled under the shared rules
   ok('Sky Spangled times still work for the same ' + GAME.term.one, await allowed(fsCommit(A, [wCreate(P.time(E, 't_canyon_regular_keys', pid), { n: name, g: gid, t: 100000, pen: 0, pl: 'racer', d, v: 14 })])));
+  ok('Operation Bot Nap times still work for the same ' + GAME.term.one, await allowed(fsCommit(A, [wCreate(P.time(E, 'bn_m1_spy_keys', pid), { n: name, g: gid, t: 60000, d, v: 1 })])));
   const chd = { by: pid, n: name, trk: 'pine', sp: 'regular', pl: 'bike', ctl: 'keys', t: 120000, g: '2:', d, v: verNum() }, cid = randId(20);
   ok('A stranger can\'t write a challenge as someone else', await denied(fsCommit(C, [wCreate(P.ch(randId(20)), chd)])));
   ok('A challenge faster than the minimum is refused', await denied(fsCommit(A, [wCreate(P.ch(randId(20)), Object.assign({}, chd, { t: 1000 }))])));
@@ -268,14 +272,14 @@ olInit({
   shareText: 'Come race me in Dust Devil MX, a 3D dirt bike game. It runs right in the browser:',
   term: { one: 'rider', One: 'Rider', Playing: 'Riding' },
   olKey: 'dustdevilmx.online.v1',
-  importKeys: ['skyspangled.online.v1'],                  // Sky Spangled on the same web address: same device sign-in, same pilots
+  importKeys: ['skyspangled.online.v1', 'operationbotnap.online.v1'],   // our other games on the same web address: same device sign-in, same pilots
   importChallenges: [['skyspangled.online.v1', 'ch']],    // its challenge ids, so a delete here clears them too
   configDoc: 'ddmx',
   chColl: 'chd',
   otherChColls: ['ch'],
   timesColl: ddTimesColl,
   ownTimeColls: () => DD_TIME_COLLS,
-  otherTimeColls: SKY_TIME_COLLS,
+  otherTimeColls: SKY_TIME_COLLS.concat(BN_TIME_COLLS),
   isOwnTimeColl: c => DD_TIMES_RE.test(c),
   timeData: (e, me) => ({ n: me.name, g: me.gid, t: e.t, pl: DD_VEH_IDS.includes(e.pl) ? e.pl : 'bike', d: e.d, v: verNum() }),
   rowNote: r => vehName(r.pl),
