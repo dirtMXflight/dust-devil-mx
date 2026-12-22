@@ -5,33 +5,17 @@ Fails on overlapping HUD boxes, anything off screen, or the player's bike covere
 Usage: python3 t_phone.py [url]   (default: the offline build in ../build)"""
 import asyncio, json, sys, glob, os
 from playwright.async_api import async_playwright
-from common import Checks, browser, device, BUILD, IPHONE_UA
+from common import Checks, browser, device, BUILD, IPHONE_UA, PHONE_SIZES, layout_js, offline_file, shot
 
-SIZES = [('iphone_claude_p', 395, 613), ('iphone_safari_p', 393, 660), ('iphone_home_p', 393, 852), ('iphoneSE_p', 375, 553), ('android_p', 412, 780),
-         ('iphone_claude_l', 852, 260), ('iphone_safari_l', 852, 340), ('iphone_home_l', 852, 393), ('iphoneSE_l', 667, 300), ('android_l', 780, 380)]
+SIZES = PHONE_SIZES   # the shared list in arcade-online/kit/arcadetest.py
 SCENES = [('race', "setMode('race'); selectVehicle(0);"), ('free', "setMode('free'); setKart(true); selectVehicle(0);"), ('ufo', "setMode('race'); selectVehicle(VEHICLES.findIndex(v => v.id === 'ufo'));")]
-CHECK = """() => { document.getAnimations().forEach(a => { try { a.finish(); } catch (_) {} });
-  const sels = ['.stats.raceonly', '.stats.freeonly', '#mini', '#menuBtn', '#view', '#mute', '#resetBtn', '#fsBtn', '.gauge', '#pw', '.stick', '.tb', '#toast', '#big', '#chHud'];
-  const R = [];
-  for (const s of sels) document.querySelectorAll(s).forEach(e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
-    if (r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !e.closest('[hidden]')) R.push({ s: s + (s === '.tb' ? ':' + e.textContent : ''), l: r.left, t: r.top, r: r.right, b: r.bottom }); });
-  const hits = [];
-  for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], b = R[j];
-    if (a.s === '#big' || b.s === '#big') continue;   // the countdown number may pass over things; it's gone in a second
-    const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l), oy = Math.min(a.b, b.b) - Math.max(a.t, b.t);
-    if (ox > 2 && oy > 2) hits.push(a.s + ' x ' + b.s); }
-  const off = R.filter(r => r.l < -1 || r.t < -1 || r.r > innerWidth + 1 || r.b > innerHeight + 1).map(r => r.s);
-  // where is the player's bike on screen, and is any HUD box on top of it?
-  const v = new THREE.Vector3(player.x, player.gy + 8 * player.scale, player.y).project(camera);
-  const px = (v.x + 1) / 2 * innerWidth, py = (1 - v.y) / 2 * innerHeight;
-  const cover = R.filter(r => r.s !== '#big' && px > r.l - 14 && px < r.r + 14 && py > r.t - 10 && py < r.b + 10).map(r => r.s);
-  const onScreen = px > 0 && px < innerWidth && py > 0 && py < innerHeight;
-  return { hits: [...new Set(hits)], off, bike: [Math.round(px), Math.round(py)], onScreen, cover,
-    free: hudFree.active ? [Math.round(hudFree.top), Math.round(hudFree.bottom)] : null, fov: Math.round(camera.fov), phone: document.body.classList.contains('phone') };
-}"""
+# shared overlap / off-screen / vehicle-covered check (kit/arcadetest.py); the countdown number (#big) may pass over things
+CHECK = layout_js(['.stats.raceonly', '.stats.freeonly', '#mini', '#menuBtn', '#view', '#mute', '#resetBtn', '#fsBtn', '.gauge', '#pw', '.stick', '.tb', '#toast', '#big', '#chHud'],
+                  pad=2, skip=['#big'], vehicle='new THREE.Vector3(player.x, player.gy + 8 * player.scale, player.y)', vehicle_pad=(14, 10),
+                  extra="free: hudFree.active ? [Math.round(hudFree.top), Math.round(hudFree.bottom)] : null, fov: Math.round(camera.fov), phone: document.body.classList.contains('phone')")
 
 async def main():
-    url = sys.argv[1] if len(sys.argv) > 1 else 'file://' + sorted(glob.glob(os.path.join(BUILD, 'Dust Devil MX v*.html')))[-1]
+    url = sys.argv[1] if len(sys.argv) > 1 else 'file://' + offline_file()
     ck = Checks()
     async with async_playwright() as p:
         br = await browser(p)
@@ -47,7 +31,7 @@ async def main():
                   for (let i = 0; i < 120; i++) {{ update(1/60); draw(); updateHud(); }} }}""")
                 await page.wait_for_timeout(250)
                 r = await page.evaluate(CHECK)
-                await page.screenshot(path=f'/tmp/ph_{name}_{sname}.png')
+                await shot(page, f'/tmp/ph_{name}_{sname}.png')
                 ok = not r['hits'] and not r['off'] and not r['cover'] and r['free'] and r['onScreen'] and r['phone']
                 ck(f'{name} {w}x{h} {sname}', ok, json.dumps(r))
             tips = await page.evaluate("() => sidewaysTipShown")

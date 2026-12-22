@@ -1,0 +1,32 @@
+{
+  "name": "Dust Devil MX",
+  "slug": "dust-devil-mx",
+  "version_file": "src/g1_core.js",
+  "offline": "Dust Devil MX {v}.html",
+  "build": [
+    "python3 {root}/src/build.py {offline}",
+    "python3 {root}/src/build.py {build}/index.html --online --rules {rules_in}",
+    "python3 {root}/src/build.py {web} --online"
+  ],
+  "rules_built": "src/firestore.rules",
+  "launchlink": {
+    "ids": ["pine", "gulch", "arena", "country", "town"],
+    "cur": "TRACKS[trackIdx].id",
+    "save_key": "dustdevilmx.v1",
+    "remembers_map": false,
+    "foreign_query": "?map=canyon"
+  },
+  "tests": [
+    {"id": "race", "group": "Game", "label": "Every track x speed on autopilot", "cmd": "python3 tests/t_race.py"},
+    {"id": "offline", "group": "Game", "label": "Offline file: no network, online off", "cmd": "python3 tests/t_offline.py"},
+    {"id": "keys", "group": "Keyboard", "label": "Keyboard play same as previous release", "cmd": "python3 tests/t_keys.py {old} {new}", "needs_baseline": true, "timeout": 3600},
+    {"id": "phone", "group": "Layout", "label": "10 phone sizes x race / free / UFO", "cmd": "python3 tests/t_phone.py"},
+    {"id": "phone_online", "group": "Layout", "label": "Name picker fits on phones", "cmd": "python3 tests/t_phone_online.py"},
+    {"id": "tablet", "group": "Layout", "label": "iPad, Galaxy and Fire tablets", "cmd": "python3 tests/t_tablet.py"},
+    {"id": "online", "group": "Online", "label": "Whole online flow against the mock", "cmd": "python3 tests/t_online.py"},
+    {"id": "playnow", "group": "Online", "label": "Play now first on My rider", "cmd": "python3 {kit}/t_playnow.py {web_url} {offline}"},
+    {"id": "launchlink", "group": "Online", "label": "Launch Pad ?map= and More games", "cmd": "python3 {kit}/t_launchlink.py {game_json} {offline} {web_url}"},
+    {"id": "redteam", "group": "Red team", "label": "Hacked client: Dust Devil paths", "cmd": "python3 tests/t_redteam.py"},
+    {"id": "redteam_shared", "group": "Red team", "label": "Hacked client: shared backend paths", "cmd": "python3 {kit}/t_redteam_shared.py"}
+  ]
+}
