@@ -14,8 +14,9 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t
 /* ---------- version ----------
    Bump GAME_VERSION and add a CHANGELOG entry with every change.
    SAVE_SCHEMA only goes up when the saved-data layout changes (add a migration below). */
-const GAME_VERSION = 'v13';
+const GAME_VERSION = 'v14';
 const CHANGELOG = [
+  ['v14', 'New: a big More games button next to Start race, so you can hop back to the arcade any time.'],
   ['v13', 'New: your name works in Operation Bot Nap too, our new spy laser-tag game. Find it on More games.'],
   ['v12', 'New: a big Play now button at the top of My rider, so you can jump straight into a race right after you pick your name.'],
   ['v11', 'New: a More games link at the bottom of the menu opens Launch Pad, where all our games live. And Beat the leader on Launch Pad now opens Dust Devil MX right on that track.'],
