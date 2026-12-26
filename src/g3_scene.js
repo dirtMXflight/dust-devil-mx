@@ -603,7 +603,7 @@ function crowdSpotOK(x, y, k) {
 }
 function buildCrowd() {
   crowd.list = []; crowd.flash = [];
-  const def = TRACKS[trackIdx];
+  const def = ALL_TRACKS[trackIdx];
   let seed = def.seed * 31 + 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const big = N > 2500, startZone = 60, pick = a => a[Math.floor(rnd() * a.length)];
   for (let k = 14; k < N - 10 && crowd.list.length < 460;) {
@@ -1051,7 +1051,7 @@ new MutationObserver(() => { if (vw) layoutHud(); }).observe(document.body, { at
 let trackIdx = -1;
 function loadTrack(i) {
   trackIdx = i;
-  const def = TRACKS[i]; theme = def.theme; GRASS = theme.grass; DIRT = theme.dirt; LAPS = def.laps;
+  const def = ALL_TRACKS[i]; theme = def.theme; GRASS = theme.grass; DIRT = theme.dirt; LAPS = def.laps;
   hilly = !!def.town;
   const wd = def.world || { w: 3600, h: 2400, s: 1.1 };
   WW = wd.w; WH = wd.h; WS = wd.s;

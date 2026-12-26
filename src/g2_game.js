@@ -168,13 +168,17 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyR' && state === 'race') respawn(player);
   if (e.code === 'KeyF' && !e.repeat) useItem();
   if (e.code === 'Escape' && state !== 'menu') showMenu();
-  if (state === 'menu' && (e.code === 'ArrowUp' || e.code === 'ArrowDown')) setMode(mode === 'race' ? 'free' : 'race');
-  if (state === 'menu' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) selectTrack((trackIdx + (e.code === 'ArrowRight' ? 1 : TRACKS.length - 1)) % TRACKS.length);
-  if (state === 'menu' && /^Digit[1-6]$/.test(e.code)) selectVehicle(+e.code.slice(5) - 1);
+  else if (e.code === 'Escape' && !$('levels').hidden) closeLevelMap();
+  const inMenu = state === 'menu' && $('levels').hidden;   // not while the level map is open
+  if (inMenu && (e.code === 'ArrowUp' || e.code === 'ArrowDown')) setMode(mode === 'race' ? 'free' : 'race');
+  if (inMenu && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) selectTrack((trackIdx + (e.code === 'ArrowRight' ? 1 : TRACKS.length - 1)) % TRACKS.length);
+  if (inMenu && /^Digit[1-6]$/.test(e.code)) selectVehicle(+e.code.slice(5) - 1);
   if (e.code === 'KeyM') toggleMute();
   if (e.code === 'KeyV' || e.code === 'KeyC') cycleView();
   if (e.code === 'Enter') {
-    if (state === 'menu') startRace();
+    if (state === 'menu' && !$('levels').hidden) return;   // the level map's own buttons take Enter
+    if (state === 'menu' && menuLevels) openLevelMap();
+    else if (state === 'menu') startRace();
     else if (state === 'results') startRace();
   }
 });
@@ -384,9 +388,10 @@ function respawn(b, toSafe) {
 }
 function resetRace() {
   document.body.dataset.ufo = (VEHICLES[vehIdx].id === 'ufo') ? '1' : '';
-  bikes = RIDERS.slice(0, mode === 'free' ? 1 : RIDERS.length).map((_, i) => makeBike(i));
+  bikes = RIDERS.slice(0, mode === 'free' ? 1 : LV ? LV.riders : RIDERS.length).map((_, i) => makeBike(i));
+  if (LV) levelPrepBikes();   // level rivals: their speed, the Hare's head start (before the name tags are made)
   player = bikes[0]; particles = []; raceTime = 0; finishDelay = 0;
-  const fs = TRACKS[trackIdx] && TRACKS[trackIdx].freeStart;
+  const fs = ALL_TRACKS[trackIdx] && ALL_TRACKS[trackIdx].freeStart;
   if (mode === 'free' && fs) {
     player.x = fs.x; player.y = fs.y; player.h = fs.ang; const r0 = nearest(fs.x, fs.y, 0, true); player.idx = r0.i; player.prog = 0;
     player.gy = player.th = terrainAt(fs.x, fs.y, -1e9); player.safe = { x: fs.x, y: fs.y, h: fs.ang, gy: player.gy };
@@ -398,6 +403,7 @@ function resetRace() {
   attach3d();
   setupFree();
   resetTownState();
+  if (LV) levelReset();   // the level's coins, big gold coins and nitro cans
 }
 
 function puff(x, y, vx, vy, r, life, col, gz = 0) {
@@ -684,6 +690,7 @@ function update(dt) {
     }
     updatePowers(dt);
     if (kartOn()) updateCollect(dt);
+    if (LV) levelTick(dt);
     if (mode === 'free' && state === 'race') { freeTop = Math.max(freeTop, Math.hypot(player.vx, player.vy) * MPH); if (time - freeSaveT > 5) { freeSaveT = time; saveFree(); } }
     callHook('update', dt);
   }
@@ -768,7 +775,7 @@ const fmt = t => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' 
 
 function updateHud() {
   const rk = ranking(), pos = rk.indexOf(player) + 1;
-  $('pos').innerHTML = pos + '<i>/6</i>';
+  $('pos').innerHTML = pos + '<i>/' + bikes.length + '</i>';
   $('lap').innerHTML = clamp(player.laps + 1, 1, LAPS) + '<i>/' + LAPS + '</i>';
   $('time').textContent = fmt(Math.max(0, raceTime));
   $('spd').textContent = Math.round(Math.hypot(player.vx, player.vy) * MPH);
@@ -862,7 +869,7 @@ function trackRecText(id) {
   if (f && (f.coins || f.top)) parts.push('Free roam ' + (f.coins ? f.coins + ' coins, ' : '') + 'top ' + (f.top || 0) + ' mph');
   return save.cur + ' on ' + TRACKS.find(t => t.id === id).name + ': ' + (parts.length ? parts.join('. ') + '.' : 'no runs yet.');
 }
-function updateTrackRec() { if (trackIdx >= 0) $('trackrec').textContent = trackRecText(TRACKS[trackIdx].id); }
+function updateTrackRec() { if (trackIdx >= 0 && trackIdx < TRACKS.length) $('trackrec').textContent = trackRecText(TRACKS[trackIdx].id); }
 // one row per rider and speed that has a race record, plus that rider's free-roam bests
 function showRecords() {
   const names = Object.keys(save.riders), cell = s => '<td>' + s + '</td>';
@@ -934,6 +941,8 @@ document.querySelectorAll('.kt').forEach(b => b.addEventListener('click', () => 
 
 function showResults() {
   state = 'results';
+  if (LV) { levelResults(); return; }
+  $('lvNext').hidden = true; $('lvMapB').hidden = true; $('again').textContent = 'Race again';
   const rk = ranking(), pos = rk.indexOf(player) + 1, msgs = recordRace(pos);
   $('rtitle').textContent = pos === 1 ? 'You won the race' : 'You finished ' + ord(pos);
   $('rsub').textContent = LAPS + ' laps, ' + fmt(player.ft) + (player.bestLap ? '. Best lap ' + fmt(player.bestLap) : '') + '.' + (msgs.length ? '  ' + msgs.join(' ') : '');
@@ -949,6 +958,7 @@ function startRace() {
   ctlUsed.keys = false; ctlUsed.touch = false;
   $('menu').hidden = true; $('results').hidden = true;
   document.body.dataset.mode = mode;
+  document.body.dataset.level = LV ? '1' : '';
   resetRace();
   if (mode === 'free') {
     state = 'race'; raceTime = 0; goTimer = 0; $('big').hidden = true; showBig('FREE ROAM'); goTimer = 1.2; beep(660, .2);
@@ -959,16 +969,21 @@ function startRace() {
   // phones only (never tablets), and only once per visit
   if (touchMode() && isPhone() && innerHeight > innerWidth && !sidewaysTipShown && (sidewaysTipShown = true)) setTimeout(() => toast('Turn your phone sideways', 'for a wider view of the road'), mode === 'free' ? 4200 : 3300);
   layoutHud();
+  if (LV) levelIntro();
   callHook('start');
 }
+let menuLevels = false;   // the Levels mode card is picked: Start opens the level map (levels race in mode 'race')
 function setMode(m) {
+  menuLevels = m === 'levels';
+  if (menuLevels) m = 'race';
   mode = m;
-  document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-checked', String(b.dataset.m === m)));
-  $('start').textContent = m === 'free' ? 'Start free roam' : 'Start race';
+  document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-checked', String(menuLevels ? b.dataset.m === 'levels' : b.dataset.m === m)));
+  $('start').textContent = menuLevels ? 'Pick a level' : m === 'free' ? 'Start free roam' : 'Start race';
   $('kartpick').hidden = m !== 'free'; speedLabels();
   if (state === 'menu') resetRace();
 }
 function showMenu() {
+  if (LV) levelExit();   // back to the map and vehicle picked in the menu
   endRide();
   state = 'menu'; $('results').hidden = true; $('menu').hidden = false; $('big').hidden = true; $('toast').hidden = true;
   document.body.dataset.mode = 'race';
@@ -1000,7 +1015,7 @@ function speedLabels() {
 document.querySelectorAll('.spd').forEach(b => b.addEventListener('click', () => setSpeed(b.dataset.sp)));
 $('menuBtn').addEventListener('click', e => { showMenu(); e.currentTarget.blur(); });
 $('change').addEventListener('click', showMenu);
-$('start').addEventListener('click', startRace);
+$('start').addEventListener('click', () => menuLevels ? openLevelMap() : startRace());
 $('again').addEventListener('click', startRace);
 
 /* ---------- track menu ---------- */

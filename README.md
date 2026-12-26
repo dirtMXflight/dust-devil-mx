@@ -1,6 +1,6 @@
 # Dust Devil MX
 
-A 3D dirt bike racing game in one HTML file: five maps (forest, desert, night stadium, open prairie and the hilly seaside town of Bay City), six vehicles, races against five computer riders, free roam with coins, items and secrets, and keyboard or touch controls.
+A 3D dirt bike racing game in one HTML file: five maps (forest, desert, night stadium, open prairie and the hilly seaside town of Bay City), six vehicles, races against five computer riders, free roam with coins, items and secrets, Levels mode (12 levels in three cups, from flat track to a hare scramble, with two maps of its own), and keyboard or touch controls.
 
 **Play:** https://dirtmxflight.github.io/dust-devil-mx/
 
@@ -11,6 +11,7 @@ A 3D dirt bike racing game in one HTML file: five maps (forest, desert, night st
 | `index.html` | The whole game in one file (the web copy, built from `src/`) |
 | `online-config.js` | Firebase settings for the leaderboards. Not secret: the database rules protect the data |
 | `src/` | Source parts. From `src/`: `python3 build.py "Dust Devil MX v10.html"` builds the offline file (no network requests); `python3 build.py ../index.html --online` builds the web copy |
+| `src/g4_levels.js` | Levels mode: the 12 levels, their pickups, scoring and stars, and the level map. The two level-only maps (County Fair Oval, Hare Hollow) are `LEVEL_TRACKS` in `g1_core.js`, kept out of `TRACKS` so the menu and the online boards never see them. Levels never post online |
 | `src/dd_online.js` | Dust Devil's adapter for the shared online layer: its collections, minimum times, ghosts and challenge links |
 | [arcade-online](https://github.com/dirtMXflight/arcade-online) `online_core.js` | The shared online layer (names, boards, devices, leaderboard, moderator page, tips), used by both games. Clone that repo next to this one: the build reads `../../arcade-online/online_core.js` (or `--core PATH`, or `ARCADE_ONLINE_CORE`) and stamps the core version and short SHA-256 into the HTML. Change it only in arcade-online |
 | `tests/` | Dust Devil's own headless Chrome tests (the shared kit and Firebase mock are in arcade-online/kit) |

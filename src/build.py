@@ -7,7 +7,7 @@ Usage (run from src/):
                      https://github.com/dirtMXflight/arcade-online next to this repo; or set ARCADE_ONLINE_CORE)
 
 Parts, in order: fonts.css (embedded woff2), style.css, body.html, three.js (r128),
-g1_core.js, g2_game.js, g3_scene.js (the game), online_core.js (the shared online layer from
+g1_core.js, g2_game.js, g3_scene.js, g4_levels.js (the game; part 4 is Levels mode), online_core.js (the shared online layer from
 arcade-online, game-agnostic; never edited in this repo) and dd_online.js (Dust Devil's adapter for it).
 The core's version and a short SHA-256 are printed and stamped into the HTML.
 
@@ -38,7 +38,7 @@ css = src('style.css')
 body = src('body.html')
 three = src('three.js')
 meta = src('search_meta.txt').strip()
-game = (''.join(src(f) + '\n' for f in ['g1_core.js', 'g2_game.js', 'g3_scene.js'])
+game = (''.join(src(f) + '\n' for f in ['g1_core.js', 'g2_game.js', 'g3_scene.js', 'g4_levels.js'])
         + '/* online_core.js ' + core_ver + ' (sha256 ' + core_sha + ') from github.com/dirtMXflight/arcade-online */\n' + core + '\n'
         + src('dd_online.js') + '\n')
 # an inline script must never contain a closing script tag
@@ -49,7 +49,7 @@ html = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">'
         '<title>Dust Devil MX ' + ver + '</title>'
         '<meta name="claude:search" content="' + meta + '">'
-        '<meta name="description" content="Dust Devil MX: a 3D arcade dirt bike racer with five maps, six vehicles, free roam and secrets. Runs offline in one file.">'
+        '<meta name="description" content="Dust Devil MX: a 3D arcade dirt bike racer with five maps, six vehicles, 12 levels, free roam and secrets. Runs offline in one file.">'
         '<style>\n' + fonts + css + '\n</style></head><body>\n' + body +
         '\n<script>\n' + three + '\n</script>\n' +
         ('<script src="online-config.js"></script>\n' if online else '') +

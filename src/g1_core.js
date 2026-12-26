@@ -35,7 +35,8 @@ const SAVE_SCHEMA = 4;
 /* hooks: the online layer (dd_online.js) plugs in here. The game calls each one at a fixed
    moment and never depends on what they do, so the offline copy plays exactly the same. */
 const hooks = { start() {}, update() {}, draw() {}, finish() {}, menu() {}, results() {} };
-const callHook = (name, ...a) => { try { hooks[name](...a); } catch (e) { console.warn('hook ' + name, e); } };
+// Levels mode is offline-style play: no ghosts, challenges or leaderboard posts, so only the menu hook runs
+const callHook = (name, ...a) => { if (LV && name !== 'menu') return; try { hooks[name](...a); } catch (e) { console.warn('hook ' + name, e); } };
 /* speed settings: race multiplies the tuned race physics, free is the free-roam top speed in mph */
 const SPEEDS = {
   regular: { name: 'Regular', race: 1, free: 150 },
@@ -62,7 +63,10 @@ if (!save.riders[save.cur]) save.cur = Object.keys(save.riders)[0];
 if (typeof save.kart !== 'boolean') save.kart = true;
 if (!SPEEDS[save.speed]) save.speed = 'regular';
 if (save.gfx !== 'high' && save.gfx !== 'low') save.gfx = 'high';   // graphics quality, High by default
-const SPD = () => SPEEDS[save.speed];
+/* LV: the level being played in Levels mode (set by g4_levels.js), or null in Race and Free roam.
+   A level picks its own speed, so its goals stay fair whatever speed the menu is set to. */
+let LV = null;
+const SPD = () => SPEEDS[(LV && LV.speed) || save.speed];
 // race records: 'race' is Regular (all v3 races were Regular), the others get their own slot
 const raceKey = () => save.speed === 'regular' ? 'race' : 'race:' + save.speed;
 save.v = SAVE_SCHEMA;   // future layout changes migrate from here   // free roam power-ups (coins, ? boxes, items)
@@ -251,6 +255,32 @@ const TRACKS = [
       { type: 'table', H: 38, x: 3000, y: 2860, ang: 0 }, { type: 'whoops', x: 3420, y: 2860, ang: 0 }]
   }
 ];
+/* ---------- level-only tracks ----------
+   These two maps are only ridden in Levels mode. They live outside TRACKS on purpose: TRACKS is the
+   list the menu, the records table, Launch Pad links and the online leaderboards use, and none of
+   those know about these maps (levels never post times online). ALL_TRACKS is what loadTrack reads. */
+const LEVEL_TRACKS = [
+  {
+    id: 'oval', name: 'County Fair Oval', tag: 'Flat track', laps: 4, seed: 63, levelOnly: true,
+    blurb: 'A flat clay oval at the county fair. No jumps: slide the turns and keep the throttle on.',
+    theme: { grass: '#5f8a3e', dirt: '#a8643a', berm1: '#f2ede2', berm2: '#c8352b', blotchA: 'rgba(30,60,25,.06)', blotchB: 'rgba(170,200,110,.07)',
+      sky: 0xbcd8ea, fogNear: 600, fogFar: 2600, hemi: .95, sun: .85, hemiGround: 0x7a6a48, tint: 0xffffff,
+      trees: 'pine', treeCount: 70, treeShare: .6, trunk: '#5a3b22', leafA: '#2d4a24', leafB: '#3d6330', rock: 0x8a8378, bale: [0xe8e8ec, 0xc8352b], baleStep: 3 },
+    // a stadium-shaped oval run counterclockwise (left turns only, like real flat track); the line is mid-straight
+    cp: [[1800,1700],[2400,1700],[2700,1700],[3054,1554],[3200,1200],[3054,846],[2700,700],[2100,700],[1500,700],[900,700],[546,846],[400,1200],[546,1554],[900,1700],[1200,1700]],
+    jumps: []
+  },
+  {
+    id: 'hollow', name: 'Hare Hollow', tag: 'Hare scramble', laps: 2, seed: 77, levelOnly: true,
+    blurb: 'A twisty trail through thick woods, with whoops and logs-and-dirt tabletops. Chase down the Hare.',
+    theme: { grass: '#3f5a2e', dirt: '#8a5a32', berm1: '#5a3a1e', berm2: '#7a5030', blotchA: 'rgba(20,40,15,.10)', blotchB: 'rgba(120,150,70,.06)',
+      sky: 0x9fbfcf, fogNear: 380, fogFar: 1900, hemi: .9, sun: .8, hemiGround: 0x5a5038, tint: 0xf4f6ea,
+      trees: 'pine', treeCount: 520, treeShare: .9, trunk: '#4a3020', leafA: '#24401e', leafB: '#335a28', rock: 0x7a756a, bale: [0x8a6a3a, 0x6a4a2a], baleStep: 6 },
+    cp: [[700,450],[1300,550],[1700,350],[2200,450],[2600,300],[3150,450],[3250,900],[2900,1100],[3200,1450],[3150,1950],[2600,2100],[2250,1750],[1850,2050],[1350,1900],[1100,1500],[1500,1200],[1150,950],[700,1150],[450,1600],[750,2000],[330,2030],[260,1250],[330,620]],
+    jumps: [{ f: .08, type: 'whoops' }, { f: .24, type: 'table', H: 24 }, { f: .42, type: 'whoops' }, { f: .6, type: 'table', H: 28 }, { f: .78, type: 'whoops' }]
+  }
+];
+const ALL_TRACKS = TRACKS.concat(LEVEL_TRACKS);
 function cr(p0, p1, p2, p3, t) {
   const t2 = t * t, t3 = t2 * t;
   return [0, 1].map(k => 0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3));

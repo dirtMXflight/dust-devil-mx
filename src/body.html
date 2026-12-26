@@ -6,6 +6,7 @@
       <div class="stat"><small>Position</small><b id="pos">3<i>/6</i></b></div>
       <div class="stat"><small>Lap</small><b id="lap">1<i>/3</i></b></div>
       <div class="stat"><small>Time</small><b id="time">0:00.0</b></div>
+      <div class="stat levelonly"><small>Score</small><b id="lvScore">0</b></div>
     </div>
     <div class="stats freeonly">
       <div class="stat kartonly"><small>Coins</small><b id="coins">0</b></div>
@@ -55,6 +56,7 @@
 
 <div id="big" hidden></div>
 <div id="chHud" hidden></div>
+<div id="lvHud" hidden></div>
 <div id="toast" hidden></div>
 
 <div class="overlay" id="menu">
@@ -98,6 +100,7 @@
     <div class="modes" role="radiogroup" aria-label="Game mode">
       <button class="mode" type="button" role="radio" data-m="race" data-tip="Race five computer riders over three laps" aria-checked="true"><small>Compete</small><b>Race</b><span>Three laps against five riders, with a countdown, positions and a results table.</span></button>
       <button class="mode" type="button" role="radio" data-m="free" data-tip="Ride anywhere with no clock: coins, items and secrets" aria-checked="false"><small>Explore</small><b>Free roam</b><span>No riders and no clock. Grab coins to unlock powers, smash ? boxes for items, and hunt for secrets.</span></button>
+      <button class="mode lvmode" type="button" role="radio" data-m="levels" data-tip="Work your way up through 12 levels: flat track, motocross, hare scramble and more" aria-checked="false"><small>Adventure</small><b>Levels</b><span>Twelve races in three cups that get harder as you go. Beat a level to open the next one, grab coins and big gold coins, and earn up to three stars.</span></button>
     </div>
     <p class="prog" id="progress"></p>
     <div class="maplabel">Speed</div>
@@ -144,6 +147,17 @@
   </div>
 </div>
 
+<div class="overlay" id="levels" hidden>
+  <div class="card wide">
+    <h2>Levels</h2>
+    <p id="lvTotal">Beat a level to open the next one.</p>
+    <div id="lvGrid"></div>
+    <div class="lvinfo" id="lvInfo"></div>
+    <div class="startrow"><button class="go" id="lvGo" data-tip="Ride the level you picked" type="button">Start level</button></div>
+    <button class="go ghost" id="lvBack" data-tip="Back to the main menu" type="button">Back to menu</button>
+  </div>
+</div>
+
 <div class="overlay" id="records" hidden>
   <div class="card wide">
     <h2>Records</h2>
@@ -160,7 +174,10 @@
     <table><tbody id="rtable"></tbody></table>
     <p class="ronline" id="rOnline" hidden></p>
     <button class="go gold" id="chBtn" data-tip="Text a friend a link to beat your time. On the web version they race your ghost" type="button" hidden>Challenge a friend</button>
+    <div class="lvstars" id="lvStars" hidden></div>
+    <button class="go gold" id="lvNext" data-tip="Go on to the next level" type="button" hidden>Next level</button>
     <button class="go" id="again" data-tip="Race the same map again" type="button">Race again</button>
+    <button class="go ghost" id="lvMapB" data-tip="See all the levels and your stars" type="button" hidden>Level map</button>
     <button class="go ghost" id="change" data-tip="Pick a different map, vehicle or speed" type="button">Back to menu</button>
   </div>
 </div>

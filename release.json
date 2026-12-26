@@ -18,6 +18,7 @@
   },
   "tests": [
     {"id": "race", "group": "Game", "label": "Every track x speed on autopilot", "cmd": "python3 tests/t_race.py"},
+    {"id": "levels", "group": "Game", "label": "Levels mode: map, unlocks, all 12 levels, gold coins", "cmd": "python3 tests/t_levels.py"},
     {"id": "offline", "group": "Game", "label": "Offline file: no network, online off", "cmd": "python3 tests/t_offline.py"},
     {"id": "keys", "group": "Keyboard", "label": "Keyboard play same as previous release", "cmd": "python3 tests/t_keys.py {old} {new}", "needs_baseline": true, "timeout": 3600},
     {"id": "phone", "group": "Layout", "label": "10 phone sizes x race / free / UFO", "cmd": "python3 tests/t_phone.py"},
