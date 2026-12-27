@@ -14,8 +14,9 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t
 /* ---------- version ----------
    Bump GAME_VERSION and add a CHANGELOG entry with every change.
    SAVE_SCHEMA only goes up when the saved-data layout changes (add a migration below). */
-const GAME_VERSION = 'v14';
+const GAME_VERSION = 'v15';
 const CHANGELOG = [
+  ['v15', 'New: Levels! Work your way up through 12 races in 3 cups: flat track at the county fair, motocross, a hare scramble in the woods where you chase the Hare, time trials, supercross and city street races. Grab coins and nitro cans, find the 3 big gold coins on every level, and earn up to 3 stars.'],
   ['v14', 'New: a big More games button next to Start race, so you can hop back to the arcade any time.'],
   ['v13', 'New: your name works in Operation Bot Nap too, our new spy laser-tag game. Find it on More games.'],
   ['v12', 'New: a big Play now button at the top of My rider, so you can jump straight into a race right after you pick your name.'],
